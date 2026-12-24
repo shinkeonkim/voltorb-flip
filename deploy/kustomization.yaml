@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: voltorb-flip
+
+resources:
+- namespace.yaml
+- deployment.yaml
+- service.yaml
+- ingress.yaml
+
+# 사이트는 빌드 없는 정적 파일이다. 이름에 내용 해시가 붙어, 파일이 바뀌면 파드가 저절로 새로 뜬다.
+configMapGenerator:
+- name: voltorb-flip-site
+  files:
+  - site/index.html
+  - site/style.css
+  - site/app.js
+  - site/camera.js
+  - site/reader.js
+  - site/digits.js
+  - site/solver.js
+  - site/icon.svg
+  - site/manifest.webmanifest
+- name: voltorb-flip-nginx
+  files:
+  - default.conf=nginx.conf
