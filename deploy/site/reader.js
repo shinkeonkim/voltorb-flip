@@ -272,7 +272,7 @@ export function decode(hints) {
 
 /** 프레임을 이어서 받아 확정까지 관리한다 */
 export function createReader() {
-  let q = null, sum = null, n = 0, last = '', same = 0, lost = 0;
+  let q = null, sum = null, n = 0, last = '', same = 0, lost = 0, stuck = 0;
   let runs = Array.from({ length: 25 }, () => [undefined, 0]);
   const clearHints = () => { sum = null; n = 0; last = ''; same = 0; };
   return {
@@ -297,9 +297,11 @@ export function createReader() {
       same = key && key === last ? same + 1 : key ? 1 : 0;
       last = key;
       const ok = d && pose.score > 0.7 && d.avg > -0.5 && d.fixed <= 1 && same >= 3 && enumerate(d.rows, d.cols, 0).usedLevel !== null;
+      // 자세가 어긋난 채 따라가고 있으면 숫자가 계속 안 읽힌다 → 처음부터 다시 찾는다
+      if (ok) stuck = 0; else if (++stuck >= 10) { stuck = 0; q = null; }
       r.cards.forEach((c, i) => { const v = c.s > 0.55 ? c.v : undefined; runs[i] = runs[i][0] === v ? [v, runs[i][1] + 1] : [v, 1]; });
       return {
-        found: true, q, score: pose.score, avg: d?.avg, fixed: d?.fixed,
+        found: true, q: pose.q, score: pose.score, avg: d?.avg, fixed: d?.fixed,
         hints: ok ? { rows: d.rows, cols: d.cols } : null, progress: Math.min(1, same / 3),
         cards: runs.map(([v, k]) => (k >= 3 ? v : undefined)),
       };

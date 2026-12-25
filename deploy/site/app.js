@@ -217,7 +217,7 @@ function renderPad() {
 
 // ── 키보드 ───────────────────────────────────────────────
 addEventListener('keydown', (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey || e.target.tagName === 'SELECT') return;
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.matches('select, input')) return;
   const k = e.key, d = /^[0-9]$/.test(k) ? +k : null;
   if (k === 'Backspace') { e.preventDefault(); return goBack(); }
   if (k.startsWith('Arrow')) { e.preventDefault(); return move(k); }
@@ -253,44 +253,69 @@ function move(k) {
 }
 
 // ── 카메라·사진 ──────────────────────────────────────────
-let camHints = '', camCards = Array(25).fill(null), ended = false;
-/** 인식기가 확정한 것만 반영한다. 사람이 고친 값은 인식 결과가 바뀌기 전에는 덮지 않는다. */
+const AUTO_KEY = 'voltorb-flip/auto-board';
+let camHints = '', camCards = Array(25).fill(null), ended = false, lockedAt = 0;
+let agreed = Array(25).fill(-Infinity); // 칸마다 앱과 카메라가 마지막으로 맞았던 때. -Infinity = 아직 맞춰 보지 않음
+const forgetReading = () => { camHints = ''; };
+const synced = () => camHints !== '' && camHints === JSON.stringify(S.hints);
+
+/** 인식기가 확정한 것만 반영한다. cards 는 undefined=아직 모름, null=덮여 있음, 0~3=열린 카드. */
 function applyReading(res) {
+  const now = performance.now();
   let changed = false;
+  const edit = () => { if (!changed) save(); changed = true; };
   if (res.hints) {
     const h = [...res.hints.rows, ...res.hints.cols], key = JSON.stringify(h);
     if (key !== camHints) {
-      camHints = key; camCards = Array(25).fill(null); ended = false;
       if (key !== JSON.stringify(S.hints)) {
-        save();
+        edit();
         // 이미 하던 판이 있으면 끝난 것으로 보고 새 판을 연다
         if (hintsDone() && S.known.some((v) => v !== null)) finish(); else S.known = Array(25).fill(null);
         S.hints = h;
       }
-      changed = true; navigator.vibrate?.(60);
+      camHints = key; camCards = Array(25).fill(null); agreed.fill(-Infinity); ended = false; lockedAt = now;
+      compute(); navigator.vibrate?.(60);
     }
   }
-  if (camHints && camHints === JSON.stringify(S.hints) && !ended) {
-    const diff = [];
-    res.cards.forEach((v, i) => { if (v != null && v !== camCards[i]) diff.push([i, v]); });
-    const bombs = diff.filter(([, v]) => v === 0).length;
-    if (bombs > 1 || (bombs && diff.length > 2)) ended = true; // 판이 끝나 게임이 카드를 모두 뒤집은 화면
-    else if (diff.length && (A?.state === 'play' || changed)) {
-      if (!changed) save();
-      for (const [i, v] of diff) { camCards[i] = v; S.known[i] = v; }
-      changed = true;
+  if (synced() && !ended) {
+    // 찌리리공이 둘 이상 보이면 판이 끝나 게임이 카드를 모두 뒤집은 화면이다
+    if (res.cards.filter((v) => v === 0).length > 1) ended = true;
+    else {
+      const over = A?.state === 'won' || A?.state === 'lost';
+      res.cards.forEach((v, i) => {
+        if (v === undefined) return;
+        const mine = S.known[i];
+        // 앱에만 있는 숫자(잘못 누른 것)는 지운다. 처음 맞출 때는 바로, 그 뒤로는 사람이 먼저 누르고
+        // 카드를 뒤집는 사이일 수 있어 1.5초 기다린다. 카메라가 이미 본 카드는 판이 끝난 뒤 덮여도 남긴다.
+        const wrong = mine !== null && (v === null ? !(over && camCards[i] !== null) : v !== mine && A?.state === 'impossible');
+        if (!wrong) agreed[i] = now;
+        else if (now - agreed[i] > 1500) { edit(); S.known[i] = v; camCards[i] = v; agreed[i] = now; }
+      });
+      if (changed) compute();
+      if (A?.state === 'play' || A?.state === 'impossible') {
+        // 카메라 값이 바뀐 칸만 넣는다 — 사람이 고친 값을 같은 인식 결과로 되돌리지 않는다
+        res.cards.forEach((v, i) => {
+          if (v == null || v === camCards[i]) return;
+          if (S.known[i] !== v) { edit(); S.known[i] = v; }
+          camCards[i] = v;
+        });
+      }
     }
   }
   if (changed) { advance(); render(); }
+  // 카드까지 다 읽었으면(늦어도 1.2초 뒤) 보드로 넘어간다
+  if (camera.on && $('auto').checked && synced() && !ended && (now - lockedAt > 1200 || res.cards.every((v) => v !== undefined))) camera.stop();
   return changed;
 }
+$('auto').checked = (() => { try { return localStorage.getItem(AUTO_KEY) !== '0'; } catch { return true; } })();
+$('auto').addEventListener('change', (e) => { try { localStorage.setItem(AUTO_KEY, e.target.checked ? '1' : '0'); } catch { /* 사생활 보호 모드 */ } });
 const camera = createCamera({
   view: $('view'), video: $('video'), overlay: $('overlay'), error: $('view-error'),
   onReading: applyReading,
   onState: (on) => { $('cam').setAttribute('aria-pressed', on); $('cam').textContent = on ? '보드 보기' : '카메라'; $('board').hidden = on; },
-  overlayInfo: () => ({ matched: camHints && camHints === JSON.stringify(S.hints), A, known: S.known, ended }),
+  overlayInfo: () => ({ matched: synced(), A, known: S.known, ended }),
 });
-$('cam').addEventListener('click', () => { if (camera.on) camera.stop(); else { camHints = ''; camera.start(); } });
+$('cam').addEventListener('click', () => { if (camera.on) camera.stop(); else { forgetReading(); camera.start(); } });
 $('photo').addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', async (e) => {
   const f = e.target.files[0];
@@ -298,7 +323,7 @@ $('file').addEventListener('change', async (e) => {
   if (!f) return;
   $('status').className = ''; $('status').innerHTML = '<strong>사진을 읽는 중</strong>';
   const res = await readPhoto(f).catch(() => null);
-  if (res?.hints) { camera.stop(); camHints = ''; applyReading(res); } else {
+  if (res?.hints) { camera.stop(); forgetReading(); applyReading(res); } else {
     $('status').className = 'warn';
     $('status').innerHTML = '<strong>사진에서 보드를 찾지 못했습니다</strong><span>하단 화면이 크고 또렷하게 나온 사진을 고르거나 숫자를 직접 누르세요.</span>';
   }

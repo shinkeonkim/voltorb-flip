@@ -27,6 +27,7 @@
     <div id="view" hidden>
       <video id="video" playsinline muted></video>
       <canvas id="overlay"></canvas>
+      <label id="auto-label" for="auto"><input type="checkbox" id="auto" role="switch" checked>읽으면 보드로 넘어가기</label>
       <div id="view-error" hidden></div>
     </div>
   </section>
@@ -46,6 +47,7 @@
         <li>오른쪽 줄 힌트를 위에서부터, 이어서 아래쪽 칸 힌트를 왼쪽부터 누릅니다. 다음 자리로 저절로 넘어갑니다.</li>
         <li>노란 칸이 추천입니다. 게임에서 그 칸을 열고, 나온 숫자를 누르면 다음 추천이 바로 나옵니다.</li>
         <li>틀린 힌트나 카드는 그 자리를 눌러 다시 넣습니다.</li>
+        <li>카메라는 판을 읽으면 보드로 넘어갑니다. 영상 위에서 추천을 계속 보려면 카메라 화면 위쪽의 「읽으면 보드로 넘어가기」를 끄세요.</li>
       </ol>
       <p>칸의 %는 찌리리공일 확률입니다. 아래 작은 숫자는 나올 수 있는 카드입니다. 흐린 칸은 2·3이 나올 수 없어 열지 않아도 됩니다.</p>
       <p>키보드: 힌트는 게임에 보이는 대로 이어서 칩니다(05 2 → <kbd>0</kbd><kbd>5</kbd><kbd>2</kbd>, 한 자리면 <kbd>5</kbd><kbd>2</kbd>). 카드는 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>, 찌리리공은 <kbd>0</kbd>. 방향키로 옮기고 <kbd>Backspace</kbd>로 되돌립니다.</p>
