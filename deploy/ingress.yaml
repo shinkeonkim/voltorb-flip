@@ -1,0 +1,21 @@
+# 공개: Cloudflare Tunnel voltorflip.shinkeonkim.com → http://traefik.traefik.svc.cluster.local → 이 Ingress
+# 내부 확인: voltorflip.homelab.shinkeonkim.com (tailnet, 와일드카드 인증서)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: voltorb-flip
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: voltorflip.shinkeonkim.com
+      http: &http
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: voltorb-flip
+                port:
+                  name: http
+    - host: voltorflip.homelab.shinkeonkim.com
+      http: *http

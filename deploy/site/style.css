@@ -1,0 +1,113 @@
+:root {
+  --felt: #14523f; --table: #1f8a5b; --card: #0f6b50; --frame: #d5eee6; --ink: #16322a; --pick: #ffcd31; --open: #c9958c; --bad: #ffb4a2;
+  --l0: #e67352; --l1: #55b655; --l2: #eea439; --l3: #4a9fff; --l4: #cc78e8;
+  --side: min(100vw - 20px, 100dvh - 324px, 560px);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--felt); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; color: #fff; font: 500 15px/1.45 "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  touch-action: manipulation; word-break: keep-all;
+}
+button, select { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; border: 0; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+header { display: flex; align-items: center; gap: 10px; height: 52px; width: var(--side); min-width: min(300px, 100vw - 20px); margin: 0 auto; }
+h1 { font-size: 17px; font-weight: 800; margin: 0 auto 0 0; letter-spacing: -.02em; white-space: nowrap; }
+.level { font-size: 14px; white-space: nowrap; }
+.level select { height: 44px; padding: 0 6px; margin-left: 4px; background: var(--card); border: 1px solid #4f9d84; border-radius: 6px; font-size: 16px; }
+#cam { height: 44px; padding: 0 14px; border-radius: 6px; background: var(--frame); color: var(--ink); font-weight: 700; }
+#cam[aria-pressed=true] { background: var(--pick); }
+
+main { display: grid; justify-items: center; gap: 8px; padding: 0 10px 16px; }
+#stage { position: relative; width: var(--side); height: var(--side); min-width: 270px; min-height: 270px; }
+
+/* 보드: 6×6, 마지막 줄·칸이 힌트. 줄 색은 게임과 같다 */
+#board { width: 100%; height: 100%; display: grid; grid-template: repeat(6, 1fr) / repeat(6, 1fr); gap: 2.2%; background: var(--table); padding: 2%; border-radius: 6px; container-type: inline-size; }
+.tile, .hint { position: relative; min-width: 0; min-height: 0; padding: 0; border-radius: 3px; box-shadow: 0 0 0 .7cqw var(--frame); }
+.tile::before, .tile::after { content: ""; position: absolute; z-index: 0; background: var(--row); pointer-events: none; }
+.tile::before { left: calc(100% + .7cqw); top: 42%; width: 1.4cqw; height: 16%; }
+.tile::after { background: var(--col); top: calc(100% + .7cqw); left: 42%; height: 1.4cqw; width: 16%; }
+.tile { background: var(--card); color: #fff; display: grid; align-content: center; justify-items: center; line-height: 1.05; }
+.tile b { font-size: 5cqw; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.tile small { font-size: max(10px, 2.9cqw); font-weight: 700; letter-spacing: .38em; margin-right: -.38em; }
+.tile.risk { background: color-mix(in oklab, #a8402c calc(var(--p) * 100%), #0f6b50); }
+.tile.idle { color: #a9d3c4; background: #1a7756; }
+.tile.idle b { font-weight: 600; font-size: 4.2cqw; }
+.tile.safe { background: #eafff7; color: var(--ink); }
+.tile.best { background: var(--pick); color: var(--ink); }
+.tile.open { background: var(--open); }
+.tile.open svg, .tile.bomb svg { position: absolute; inset: 0; margin: auto; height: 46%; }
+.tile.bomb { background: #f4e4df; }
+.tile.bomb svg { height: 72%; }
+.tile.sel { outline: .9cqw solid #fff; outline-offset: .7cqw; z-index: 2; }
+.tile .alt { position: absolute; right: 5%; top: 4%; width: 2.6cqw; height: 2.6cqw; background: var(--pick); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+
+.hint { background: var(--frame); display: grid; grid-template-rows: 1fr 1fr; gap: 1cqw; overflow: visible; }
+.hint button { padding: 0 6%; min-width: 0; min-height: 0; background: var(--line); color: #26332f; display: flex; align-items: center; justify-content: flex-end; border-radius: 2px; position: relative; }
+.hint svg { height: 74%; }
+.hint button + button svg:last-child { height: 74%; }
+.hint .ball { height: 88%; margin-right: auto; }
+.hint button.sel { background: #fff; box-shadow: 0 0 0 .8cqw var(--pick); z-index: 2; }
+.hint .empty { width: 34%; height: 3px; background: #26332f88; }
+.hint button.sel .empty { background: var(--ink); animation: blink 1s steps(2) infinite; }
+.hint.wrong { box-shadow: 0 0 0 .9cqw #ff5b3d; }
+@keyframes blink { 50% { opacity: 0; } }
+.corner { display: grid; place-items: center; text-align: center; font-size: max(10px, 2.7cqw); line-height: 1.25; color: #e9fff6; }
+.corner b { display: block; font-size: 4.4cqw; font-weight: 800; }
+
+/* 카메라 */
+#view { position: absolute; inset: 0; background: #000; border-radius: 6px; overflow: hidden; }
+#video { width: 100%; height: 100%; object-fit: cover; }
+#overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+#view-error { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; background: var(--card); }
+
+#panel { width: var(--side); min-width: min(300px, 100vw - 20px); display: grid; gap: 8px; }
+#status { margin: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center; font-size: 14px; color: #d6f3e8; }
+#status strong { font-size: 17px; font-weight: 800; color: #fff; letter-spacing: -.01em; }
+#status.warn strong { color: var(--bad); }
+#pad { display: grid; gap: 6px; height: 156px; }
+#pad.sum { grid-template-columns: repeat(6, 1fr); grid-auto-rows: 1fr; }
+#pad.volt { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; }
+#pad.card { grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr; }
+#pad.card:has(.wide) { grid-template-rows: 1fr 46px; }
+#pad.end { grid-template-columns: 1fr; }
+#pad button { border-radius: 6px; background: var(--frame); color: var(--ink); font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; box-shadow: 0 3px 0 #0a3529; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 0 4px; }
+#pad button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #0a3529; }
+#pad button:disabled { background: #1b6650; color: #7fb7a4; box-shadow: none; }
+#pad button.expect { background: var(--pick); }
+#pad.card button { font-size: 34px; }
+#pad.card button svg { height: 46px; }
+#pad .wide { grid-column: 1 / -1; font-size: 16px !important; }
+#pad .back { font-size: 15px; }
+#pad.end button { font-size: 20px; background: var(--pick); }
+#pad button small { font-size: 13px; font-weight: 600; }
+#tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#tools button { height: 44px; padding: 0 2px; border-radius: 6px; background: transparent; border: 1px solid #4f9d84; font-size: 14px; font-weight: 600; white-space: nowrap; letter-spacing: -.03em; }
+#tools button:disabled { opacity: .45; }
+#help { font-size: 14px; color: #d6f3e8; }
+#help summary { padding: 11px 0; cursor: pointer; }
+#help ol { padding-left: 1.3em; margin: 0; } #help li { margin-bottom: 4px; }
+kbd { font: inherit; font-weight: 700; padding: 0 5px; margin: 0 1px; border: 1px solid #4f9d84; border-radius: 4px; }
+
+/* 눕힌 휴대폰 */
+@media (orientation: landscape) and (max-height: 520px) {
+  :root { --side: calc(100dvh - 12px); }
+  header { position: absolute; right: calc(10px + env(safe-area-inset-right)); width: calc(100vw - var(--side) - 44px); height: 44px; min-width: 0; }
+  h1 { display: none; } header { justify-content: flex-end; }
+  main { grid-template-columns: var(--side) 1fr; gap: 24px; padding: 6px 10px; align-items: start; }
+  #panel { width: 100%; padding-top: 48px; gap: 6px; } #pad { height: 140px; }
+}
+@media (min-width: 860px) and (min-height: 521px) {
+  :root { --side: min(56vw, 100dvh - 96px, 640px); }
+  header { height: 64px; width: calc(var(--side) + 372px); } h1 { font-size: 20px; }
+  main { grid-template-columns: var(--side) 340px; gap: 32px; justify-content: center; align-items: start; }
+  #panel { width: 340px; } #status { min-height: 64px; }
+  #cam { order: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .hint button.sel .empty { animation: none; } }

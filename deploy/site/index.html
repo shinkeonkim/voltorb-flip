@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>찌리리공 뒤집기 도우미</title>
+<meta name="description" content="포켓몬스터 하트골드·소울실버 찌리리공 뒤집기의 안전한 칸을 찾아 줍니다. 숫자를 누르거나 카메라로 화면을 비추세요.">
+<meta name="theme-color" content="#14523f">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <h1>찌리리공 뒤집기</h1>
+  <label class="level">레벨
+    <select id="level">
+      <option value="0">모름</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option>
+    </select>
+  </label>
+  <button id="cam" type="button" aria-pressed="false">카메라</button>
+</header>
+<main>
+  <section id="stage" aria-label="보드">
+    <div id="board"></div>
+    <div id="view" hidden>
+      <video id="video" playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <div id="view-error" hidden></div>
+    </div>
+  </section>
+  <section id="panel" aria-label="입력">
+    <p id="status" role="status"></p>
+    <div id="pad"></div>
+    <div id="tools">
+      <button type="button" id="undo">되돌리기</button>
+      <button type="button" id="open-known">확정 칸 열기</button>
+      <button type="button" id="photo">사진 읽기</button>
+      <button type="button" id="new">새 판</button>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+    <details id="help">
+      <summary>쓰는 법과 단축키</summary>
+      <ol>
+        <li>오른쪽 줄 힌트를 위에서부터, 이어서 아래쪽 칸 힌트를 왼쪽부터 누릅니다. 다음 자리로 저절로 넘어갑니다.</li>
+        <li>노란 칸이 추천입니다. 게임에서 그 칸을 열고, 나온 숫자를 누르면 다음 추천이 바로 나옵니다.</li>
+        <li>틀린 힌트나 카드는 그 자리를 눌러 다시 넣습니다.</li>
+      </ol>
+      <p>칸의 %는 찌리리공일 확률입니다. 아래 작은 숫자는 나올 수 있는 카드입니다. 흐린 칸은 2·3이 나올 수 없어 열지 않아도 됩니다.</p>
+      <p>키보드: 힌트는 게임에 보이는 대로 이어서 칩니다(05 2 → <kbd>0</kbd><kbd>5</kbd><kbd>2</kbd>, 한 자리면 <kbd>5</kbd><kbd>2</kbd>). 카드는 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>, 찌리리공은 <kbd>0</kbd>. 방향키로 옮기고 <kbd>Backspace</kbd>로 되돌립니다.</p>
+      <p>카메라 영상은 이 기기에서만 처리하고 어디에도 보내지 않습니다. 팬이 만든 비공식 도구입니다.</p>
+    </details>
+  </section>
+</main>
+</body>
+</html>
