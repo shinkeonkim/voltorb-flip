@@ -10,7 +10,9 @@
 
 [![test](https://github.com/shinkeonkim/voltorb-flip/actions/workflows/test.yaml/badge.svg)](https://github.com/shinkeonkim/voltorb-flip/actions/workflows/test.yaml)
 
-<img src="docs/images/play.gif" width="320" alt="힌트 숫자를 차례로 누르면 추천 칸이 노랗게 표시되고, 나온 카드를 누를 때마다 다음 추천으로 바뀌어 여섯 번 만에 클리어하는 과정">
+<img src="docs/images/camera.gif" width="760" alt="왼쪽 게임기를 휴대폰 카메라로 비추면 오른쪽 화면이 보드를 찾아 칸마다 찌리리공 확률을 겹쳐 보여 준다. 게임에서 추천 칸을 열 때마다 카메라가 나온 카드를 읽어 다음 추천으로 바뀌고, 여섯 번 만에 클리어한다">
+
+**카메라로 비추기만 하면** 힌트를 읽어 추천 칸을 표시하고, 게임에서 연 카드도 알아서 따라갑니다.
 
 </div>
 
@@ -20,7 +22,7 @@
 
 | 숫자로 입력 | 추천 | 카메라로 인식 |
 |:---:|:---:|:---:|
-| <img src="docs/images/input.png" width="250" alt="힌트 숫자를 키패드로 넣는 화면"> | <img src="docs/images/recommend.png" width="250" alt="칸마다 찌리리공 확률이 보이고 추천 칸이 노랗게 표시된 화면"> | <img src="docs/images/camera.jpg" width="250" alt="카메라 영상 위에 칸별 확률과 추천 칸을 겹쳐 보여 주는 화면"> |
+| <img src="docs/images/play.gif" width="250" alt="힌트 숫자를 키패드로 차례로 넣고, 나온 카드를 눌러 클리어하는 과정"> | <img src="docs/images/recommend.png" width="250" alt="칸마다 찌리리공 확률이 보이고 추천 칸이 노랗게 표시된 화면"> | <img src="docs/images/camera.jpg" width="250" alt="카메라 영상 위에 칸별 확률과 추천 칸을 겹쳐 보여 주는 화면"> |
 | 누르면 다음 자리로 저절로 넘어갑니다 | 노란 칸을 열고 나온 카드를 누릅니다 | 판을 비추면 힌트와 열린 카드를 읽습니다 |
 
 <details>
@@ -29,7 +31,7 @@
 <img src="docs/images/desktop.png" alt="왼쪽에 보드, 오른쪽에 카드 입력 버튼이 놓인 PC 화면">
 </details>
 
-<sub>모두 실제 사이트를 찍은 화면입니다. 카메라에 비친 게임 화면은 게임 그래픽 대신 같은 배치로 직접 그린 것입니다.</sub>
+<sub>모두 실제 사이트를 찍은 화면입니다. 게임기와 게임 화면은 게임 그래픽 대신 같은 배치로 직접 그린 것이고, 맨 위 영상은 그 그림을 카메라 입력으로 넣어 찍은 뒤 나란히 붙였습니다.</sub>
 
 ## 쓰는 법
 
